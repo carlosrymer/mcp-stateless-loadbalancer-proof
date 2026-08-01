@@ -1,0 +1,3070 @@
+{
+  "description": "A single client runs a long sequence of tool calls; one replica is stopped with `docker compose stop` partway through and restarted at the end. For the sticky topologies the replica actually serving the client is the one stopped, since that is the failure that matters. Repeated over several trials because the immediate post-kill blip is a connection-reset race, not a fixed rate.",
+  "requests_before_kill": 15,
+  "requests_after_kill": 45,
+  "trials_per_topology": 5,
+  "topologies": {
+    "session-rr": {
+      "topology": "session-rr",
+      "label": "A. Session-based, plain round-robin",
+      "trials": 5,
+      "killed_services": [
+        "sess2"
+      ],
+      "before": {
+        "requests": 75,
+        "failures": 50,
+        "failure_rate": 0.666667
+      },
+      "after": {
+        "requests": 225,
+        "failures": 202,
+        "failure_rate": 0.897778,
+        "per_trial_failure_rate": [
+          0.488889,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "error_taxonomy": {
+          "session_not_found": 202
+        }
+      },
+      "example_timeline": [
+        {
+          "i": 0,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-2"
+        },
+        {
+          "i": 1,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 2,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 3,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-2"
+        },
+        {
+          "i": 4,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 5,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 6,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-2"
+        },
+        {
+          "i": 7,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 8,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 9,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-2"
+        },
+        {
+          "i": 10,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 11,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 12,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-2"
+        },
+        {
+          "i": 13,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 14,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 15,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 16,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 17,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 18,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 19,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 20,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 21,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 22,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 23,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 24,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 25,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 26,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 27,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 28,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 29,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 30,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 31,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 32,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 33,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 34,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 35,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 36,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 37,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 38,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 39,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 40,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 41,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 42,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 43,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 44,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 45,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 46,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 47,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 48,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 49,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 50,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 51,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 52,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 53,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 54,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 55,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 56,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 57,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 58,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-1",
+          "category": "session_not_found",
+          "detail": "Session not found: e208c46eb0e44bedbf21e75ea54c2e36 is unknown to sess-1"
+        },
+        {
+          "i": 59,
+          "phase": "after",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        }
+      ],
+      "example_killed_service": "sess2"
+    },
+    "session-sticky-naive": {
+      "topology": "session-sticky-naive",
+      "label": "A1. Session-based, sticky routing on Mcp-Session-Id",
+      "trials": 5,
+      "killed_services": [
+        "sess3"
+      ],
+      "before": {
+        "requests": 75,
+        "failures": 60,
+        "failure_rate": 0.8
+      },
+      "after": {
+        "requests": 225,
+        "failures": 180,
+        "failure_rate": 0.8,
+        "per_trial_failure_rate": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0
+        ],
+        "error_taxonomy": {
+          "session_not_found": 180
+        }
+      },
+      "example_timeline": [
+        {
+          "i": 0,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 1,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 2,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 3,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 4,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 5,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 6,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 7,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 8,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 9,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 10,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 11,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 12,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 13,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 14,
+          "phase": "before",
+          "ok": false,
+          "replica": "sess-3",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-3"
+        },
+        {
+          "i": 15,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 16,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 17,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 18,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 19,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 20,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 21,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 22,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 23,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 24,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 25,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 26,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 27,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 28,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 29,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 30,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 31,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 32,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 33,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 34,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 35,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 36,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 37,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 38,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 39,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 40,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 41,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 42,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 43,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 44,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 45,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 46,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 47,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 48,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 49,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 50,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 51,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 52,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 53,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 54,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 55,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 56,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 57,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 58,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        },
+        {
+          "i": 59,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 4cce1d2c31ae43a09c6fffae5c7919f4 is unknown to sess-2"
+        }
+      ],
+      "example_killed_service": "sess3"
+    },
+    "session-sticky-affinity": {
+      "topology": "session-sticky-affinity",
+      "label": "A2. Session-based, sticky routing on a client affinity key",
+      "trials": 5,
+      "killed_services": [
+        "sess1",
+        "sess2",
+        "sess3"
+      ],
+      "before": {
+        "requests": 75,
+        "failures": 0,
+        "failure_rate": 0.0
+      },
+      "after": {
+        "requests": 225,
+        "failures": 225,
+        "failure_rate": 1.0,
+        "per_trial_failure_rate": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "error_taxonomy": {
+          "session_not_found": 225
+        }
+      },
+      "example_timeline": [
+        {
+          "i": 0,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 1,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 2,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 3,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 4,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 5,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 6,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 7,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 8,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 9,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 10,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 11,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 12,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 13,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 14,
+          "phase": "before",
+          "ok": true,
+          "replica": "sess-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 15,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 16,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 17,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 18,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 19,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 20,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 21,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 22,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 23,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 24,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 25,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 26,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 27,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 28,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 29,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 30,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 31,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 32,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 33,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 34,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 35,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 36,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 37,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 38,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 39,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 40,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 41,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 42,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 43,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 44,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 45,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 46,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 47,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 48,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 49,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 50,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 51,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 52,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 53,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 54,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 55,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 56,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 57,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 58,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        },
+        {
+          "i": 59,
+          "phase": "after",
+          "ok": false,
+          "replica": "sess-2",
+          "category": "session_not_found",
+          "detail": "Session not found: 453c5a7bf9254effb5ae93a44c3d067b is unknown to sess-2"
+        }
+      ],
+      "example_killed_service": "sess3"
+    },
+    "session-redis": {
+      "topology": "session-redis",
+      "label": "A3. Session-based, shared Redis session store, round-robin",
+      "trials": 5,
+      "killed_services": [
+        "sr2"
+      ],
+      "before": {
+        "requests": 75,
+        "failures": 0,
+        "failure_rate": 0.0
+      },
+      "after": {
+        "requests": 225,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "per_trial_failure_rate": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "error_taxonomy": {}
+      },
+      "example_timeline": [
+        {
+          "i": 0,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 1,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 2,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 3,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 4,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 5,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 6,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 7,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 8,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 9,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 10,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 11,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 12,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 13,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 14,
+          "phase": "before",
+          "ok": true,
+          "replica": "sessredis-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 15,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 16,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 17,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 18,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 19,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 20,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 21,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 22,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 23,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 24,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 25,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 26,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 27,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 28,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 29,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 30,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 31,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 32,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 33,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 34,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 35,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 36,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 37,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 38,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 39,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 40,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 41,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 42,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 43,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 44,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 45,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 46,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 47,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 48,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 49,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 50,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 51,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 52,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 53,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 54,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 55,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 56,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 57,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 58,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 59,
+          "phase": "after",
+          "ok": true,
+          "replica": "sessredis-1",
+          "category": "ok",
+          "detail": null
+        }
+      ],
+      "example_killed_service": "sr2"
+    },
+    "stateless-rr": {
+      "topology": "stateless-rr",
+      "label": "B. Stateless (2026-07-28), plain round-robin",
+      "trials": 5,
+      "killed_services": [
+        "sl2"
+      ],
+      "before": {
+        "requests": 75,
+        "failures": 0,
+        "failure_rate": 0.0
+      },
+      "after": {
+        "requests": 225,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "per_trial_failure_rate": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "error_taxonomy": {}
+      },
+      "example_timeline": [
+        {
+          "i": 0,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 1,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 2,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 3,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 4,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 5,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 6,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 7,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 8,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 9,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 10,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 11,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 12,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 13,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 14,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 15,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 16,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 17,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 18,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 19,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 20,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 21,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 22,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 23,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 24,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 25,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 26,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 27,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 28,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 29,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 30,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 31,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 32,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 33,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 34,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 35,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 36,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 37,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 38,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 39,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 40,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 41,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 42,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 43,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 44,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 45,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 46,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 47,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 48,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 49,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 50,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 51,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 52,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 53,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 54,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 55,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 56,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 57,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 58,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 59,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        }
+      ],
+      "example_killed_service": "sl2"
+    },
+    "stateless-rr-retry": {
+      "topology": "stateless-rr-retry",
+      "label": "B+. Stateless, round-robin, POST retry enabled",
+      "trials": 5,
+      "killed_services": [
+        "sl2"
+      ],
+      "before": {
+        "requests": 75,
+        "failures": 0,
+        "failure_rate": 0.0
+      },
+      "after": {
+        "requests": 225,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "per_trial_failure_rate": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "error_taxonomy": {}
+      },
+      "example_timeline": [
+        {
+          "i": 0,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 1,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 2,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 3,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 4,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 5,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 6,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 7,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 8,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 9,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 10,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 11,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 12,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 13,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-2",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 14,
+          "phase": "before",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 15,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 16,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 17,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 18,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 19,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 20,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 21,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 22,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 23,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 24,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 25,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 26,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 27,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 28,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 29,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 30,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 31,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 32,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 33,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 34,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 35,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 36,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 37,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 38,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 39,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 40,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 41,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 42,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 43,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 44,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 45,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 46,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 47,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 48,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 49,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 50,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 51,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 52,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 53,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 54,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 55,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 56,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 57,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 58,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-1",
+          "category": "ok",
+          "detail": null
+        },
+        {
+          "i": 59,
+          "phase": "after",
+          "ok": true,
+          "replica": "stateless-3",
+          "category": "ok",
+          "detail": null
+        }
+      ],
+      "example_killed_service": "sl2"
+    }
+  }
+}

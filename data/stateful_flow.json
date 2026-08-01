@@ -1,0 +1,154 @@
+{
+  "description": "30 runs per topology of a 6-call agent flow. Calls 4 and 5 are chained: open_analysis mints a reference that analysis_summary must resolve.",
+  "flow": [
+    "tools/list",
+    "tools/call list_campaigns",
+    "tools/call get_campaign_metrics",
+    "tools/call open_analysis  (mints cross-call state)",
+    "tools/call analysis_summary  (resolves cross-call state)",
+    "tools/call top_channels"
+  ],
+  "topologies": {
+    "session-rr": {
+      "requests": 180,
+      "succeeded": 30,
+      "failed": 150,
+      "failure_rate": 0.833333,
+      "error_taxonomy": {
+        "session_not_found": 120,
+        "ok": 30,
+        "session_state_unavailable": 30
+      },
+      "replica_distribution": {
+        "sess-1": 60,
+        "sess-2": 60,
+        "sess-3": 60
+      },
+      "latency_ms": {
+        "p50": 2.247,
+        "p95": 2.928,
+        "p99": 3.072,
+        "mean": 2.353
+      },
+      "topology": "session-rr",
+      "label": "A. Session-based, plain round-robin",
+      "flows": 30,
+      "flows_completed": 0,
+      "flow_completion_rate": 0.0,
+      "extra_infra": []
+    },
+    "session-sticky-naive": {
+      "requests": 180,
+      "succeeded": 48,
+      "failed": 132,
+      "failure_rate": 0.733333,
+      "error_taxonomy": {
+        "session_not_found": 132,
+        "ok": 48
+      },
+      "replica_distribution": {
+        "sess-1": 60,
+        "sess-2": 36,
+        "sess-3": 84
+      },
+      "latency_ms": {
+        "p50": 2.479,
+        "p95": 3.711,
+        "p99": 7.041,
+        "mean": 2.678
+      },
+      "topology": "session-sticky-naive",
+      "label": "A1. Session-based, sticky routing on Mcp-Session-Id",
+      "flows": 30,
+      "flows_completed": 8,
+      "flow_completion_rate": 0.266667,
+      "extra_infra": [
+        "consistent-hash LB routing on Mcp-Session-Id"
+      ]
+    },
+    "session-sticky-affinity": {
+      "requests": 180,
+      "succeeded": 180,
+      "failed": 0,
+      "failure_rate": 0.0,
+      "error_taxonomy": {
+        "ok": 180
+      },
+      "replica_distribution": {
+        "sess-1": 84,
+        "sess-2": 48,
+        "sess-3": 48
+      },
+      "latency_ms": {
+        "p50": 2.299,
+        "p95": 3.766,
+        "p99": 5.56,
+        "mean": 2.517
+      },
+      "topology": "session-sticky-affinity",
+      "label": "A2. Session-based, sticky routing on a client affinity key",
+      "flows": 30,
+      "flows_completed": 30,
+      "flow_completion_rate": 1.0,
+      "extra_infra": [
+        "consistent-hash LB routing on X-Client-Instance",
+        "client change: every request must carry a stable affinity key"
+      ]
+    },
+    "session-redis": {
+      "requests": 180,
+      "succeeded": 180,
+      "failed": 0,
+      "failure_rate": 0.0,
+      "error_taxonomy": {
+        "ok": 180
+      },
+      "replica_distribution": {
+        "sessredis-1": 60,
+        "sessredis-2": 60,
+        "sessredis-3": 60
+      },
+      "latency_ms": {
+        "p50": 2.677,
+        "p95": 3.688,
+        "p99": 5.465,
+        "mean": 2.951
+      },
+      "topology": "session-redis",
+      "label": "A3. Session-based, shared Redis session store, round-robin",
+      "flows": 30,
+      "flows_completed": 30,
+      "flow_completion_rate": 1.0,
+      "extra_infra": [
+        "Redis 7 shared session store",
+        "network hop per stateful call"
+      ]
+    },
+    "stateless-rr": {
+      "requests": 180,
+      "succeeded": 180,
+      "failed": 0,
+      "failure_rate": 0.0,
+      "error_taxonomy": {
+        "ok": 180
+      },
+      "replica_distribution": {
+        "stateless-1": 60,
+        "stateless-2": 60,
+        "stateless-3": 60
+      },
+      "latency_ms": {
+        "p50": 2.333,
+        "p95": 3.06,
+        "p99": 4.364,
+        "mean": 2.484
+      },
+      "topology": "stateless-rr",
+      "label": "B. Stateless (2026-07-28), plain round-robin",
+      "flows": 30,
+      "flows_completed": 30,
+      "flow_completion_rate": 1.0,
+      "extra_infra": []
+    }
+  }
+}
