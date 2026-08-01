@@ -1,0 +1,65 @@
+# Every replica gets a STATIC address on a dedicated network.
+#
+# This is not cosmetic. nginx resolves upstream hostnames once, when it loads its
+# configuration, and then keeps using those addresses. The replica-kill experiment stops and
+# starts containers repeatedly, and Docker hands a restarted container whatever address is
+# free — which can be an address nginx still has cached for a *different* service. Without
+# pinned addresses the load balancer silently starts routing session traffic to a stateless
+# replica, and the experiment measures DNS drift instead of replica loss.
+
+x-server: &server
+  build:
+    context: .
+    dockerfile: server/Dockerfile
+  image: mcp-lb-proof:latest
+  restart: unless-stopped
+
+services:
+  sess1: { <<: *server, environment: { MODE: session, REPLICA_ID: sess-1 }, networks: { mcpnet: { ipv4_address: 172.28.1.1 } } }
+  sess2: { <<: *server, environment: { MODE: session, REPLICA_ID: sess-2 }, networks: { mcpnet: { ipv4_address: 172.28.1.2 } } }
+  sess3: { <<: *server, environment: { MODE: session, REPLICA_ID: sess-3 }, networks: { mcpnet: { ipv4_address: 172.28.1.3 } } }
+  sess4: { <<: *server, environment: { MODE: session, REPLICA_ID: sess-4 }, networks: { mcpnet: { ipv4_address: 172.28.1.4 } } }
+  sess5: { <<: *server, environment: { MODE: session, REPLICA_ID: sess-5 }, networks: { mcpnet: { ipv4_address: 172.28.1.5 } } }
+
+  sl1: { <<: *server, environment: { MODE: stateless, REPLICA_ID: stateless-1 }, networks: { mcpnet: { ipv4_address: 172.28.2.1 } } }
+  sl2: { <<: *server, environment: { MODE: stateless, REPLICA_ID: stateless-2 }, networks: { mcpnet: { ipv4_address: 172.28.2.2 } } }
+  sl3: { <<: *server, environment: { MODE: stateless, REPLICA_ID: stateless-3 }, networks: { mcpnet: { ipv4_address: 172.28.2.3 } } }
+  sl4: { <<: *server, environment: { MODE: stateless, REPLICA_ID: stateless-4 }, networks: { mcpnet: { ipv4_address: 172.28.2.4 } } }
+  sl5: { <<: *server, environment: { MODE: stateless, REPLICA_ID: stateless-5 }, networks: { mcpnet: { ipv4_address: 172.28.2.5 } } }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks: { mcpnet: { ipv4_address: 172.28.4.1 } }
+
+  sr1: { <<: *server, environment: { MODE: session_redis, REPLICA_ID: sessredis-1, REDIS_URL: "redis://172.28.4.1:6379/0" }, depends_on: [redis], networks: { mcpnet: { ipv4_address: 172.28.3.1 } } }
+  sr2: { <<: *server, environment: { MODE: session_redis, REPLICA_ID: sessredis-2, REDIS_URL: "redis://172.28.4.1:6379/0" }, depends_on: [redis], networks: { mcpnet: { ipv4_address: 172.28.3.2 } } }
+  sr3: { <<: *server, environment: { MODE: session_redis, REPLICA_ID: sessredis-3, REDIS_URL: "redis://172.28.4.1:6379/0" }, depends_on: [redis], networks: { mcpnet: { ipv4_address: 172.28.3.3 } } }
+
+  lb:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks: { mcpnet: { ipv4_address: 172.28.5.1 } }
+    ports:
+      - "8102:8102"
+      - "8103:8103"
+      - "8104:8104"
+      - "8105:8105"
+      - "8202:8202"
+      - "8203:8203"
+      - "8204:8204"
+      - "8205:8205"
+      - "8206:8206"
+      - "8303:8303"
+      - "8403:8403"
+      - "8404:8404"
+    depends_on: [sess1, sess2, sess3, sess4, sess5, sl1, sl2, sl3, sl4, sl5, sr1, sr2, sr3]
+
+networks:
+  mcpnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

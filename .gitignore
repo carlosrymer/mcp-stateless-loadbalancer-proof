@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+docker/certs/*.crt
+site/data/*.json

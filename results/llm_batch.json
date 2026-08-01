@@ -1,0 +1,414 @@
+{
+  "description": "Batches of independent, real model-driven agent episodes executed through the same plain round-robin nginx used for the synthetic experiments. Every tool call was chosen by the model. The point of this artifact is to check whether the failure rate a real agent experiences matches the synthetic (N-1)/N prediction.",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "generated_at": "2026-08-01T16:11:42Z",
+  "episodes_per_topology": 8,
+  "measurement_note": "observed_failure_rate counts every tool-call ATTEMPT the model made, so it is directly comparable to the synthetic per-request failure rate. attempts_per_successful_request is the agent-level consequence: how many requests the client had to issue to land one.",
+  "topologies": {
+    "stateless-rr": {
+      "topology": "stateless-rr",
+      "label": "B. Stateless (2026-07-28), plain round-robin",
+      "replicas": 3,
+      "episodes_requested": 8,
+      "episodes_run": 8,
+      "episodes_with_answer": 8,
+      "mcp_request_attempts": 49,
+      "mcp_requests_succeeded": 49,
+      "observed_failure_rate": 0.0,
+      "predicted_failure_rate": 0.0,
+      "delta_vs_prediction": 0.0,
+      "error_taxonomy": {
+        "ok": 49
+      },
+      "replica_distribution": {
+        "stateless-1": 16,
+        "stateless-2": 17,
+        "stateless-3": 16
+      },
+      "attempts_per_successful_request": 1.0,
+      "episodes_that_never_started": 0,
+      "episodes": [
+        {
+          "episode": 0,
+          "task": "For June 2026 (2026-06-01 to 2026-06-30): which acquisition channel delivered the best ROAS? Then rank the enterprise-segment campaigns on ROAS using open_analysis followed by analysis_summary. Finish with a one-line budget recommendation.",
+          "mcp_request_attempts": 5,
+          "mcp_requests_succeeded": 5,
+          "discovery_attempts": 1,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 11.26
+        },
+        {
+          "episode": 1,
+          "task": "For May 2026 (2026-05-01 to 2026-05-31): list the active campaigns, report the best channel by ROAS, and use open_analysis then analysis_summary to rank the mid_market campaigns by ROAS. End with one sentence on what to cut.",
+          "mcp_request_attempts": 6,
+          "mcp_requests_succeeded": 6,
+          "discovery_attempts": 1,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 13.02
+        },
+        {
+          "episode": 2,
+          "task": "Across the whole dataset: which channel has the worst ROAS? Pull the metrics for the two worst campaigns on that channel, then use open_analysis and analysis_summary to rank the enterprise campaigns by cpa_usd. Give one recommendation.",
+          "mcp_request_attempts": 8,
+          "mcp_requests_succeeded": 8,
+          "discovery_attempts": 1,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 18.27
+        },
+        {
+          "episode": 3,
+          "task": "For July 2026 (2026-07-01 to 2026-07-31): report the top three channels by ROAS, then use open_analysis followed by analysis_summary to rank the paid_search campaigns by conversions. Close with a one-line takeaway.",
+          "mcp_request_attempts": 5,
+          "mcp_requests_succeeded": 5,
+          "discovery_attempts": 1,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 9.11
+        },
+        {
+          "episode": 4,
+          "task": "For June 2026 (2026-06-01 to 2026-06-30): which acquisition channel delivered the best ROAS? Then rank the enterprise-segment campaigns on ROAS using open_analysis followed by analysis_summary. Finish with a one-line budget recommendation.",
+          "mcp_request_attempts": 5,
+          "mcp_requests_succeeded": 5,
+          "discovery_attempts": 1,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 12.66
+        },
+        {
+          "episode": 5,
+          "task": "For May 2026 (2026-05-01 to 2026-05-31): list the active campaigns, report the best channel by ROAS, and use open_analysis then analysis_summary to rank the mid_market campaigns by ROAS. End with one sentence on what to cut.",
+          "mcp_request_attempts": 7,
+          "mcp_requests_succeeded": 7,
+          "discovery_attempts": 1,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 15.19
+        },
+        {
+          "episode": 6,
+          "task": "Across the whole dataset: which channel has the worst ROAS? Pull the metrics for the two worst campaigns on that channel, then use open_analysis and analysis_summary to rank the enterprise campaigns by cpa_usd. Give one recommendation.",
+          "mcp_request_attempts": 8,
+          "mcp_requests_succeeded": 8,
+          "discovery_attempts": 1,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 15.2
+        },
+        {
+          "episode": 7,
+          "task": "For July 2026 (2026-07-01 to 2026-07-31): report the top three channels by ROAS, then use open_analysis followed by analysis_summary to rank the paid_search campaigns by conversions. Close with a one-line takeaway.",
+          "mcp_request_attempts": 5,
+          "mcp_requests_succeeded": 5,
+          "discovery_attempts": 1,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 9.41
+        }
+      ],
+      "example_run": {
+        "discovery_attempts": [
+          {
+            "attempt": 0,
+            "tool": "tools/list",
+            "ok": true,
+            "status": 200,
+            "served_by_replica": "stateless-2",
+            "category": "ok",
+            "latency_ms": 18.01
+          }
+        ],
+        "topology": "stateless-rr",
+        "label": "B. Stateless (2026-07-28), plain round-robin",
+        "task": "For June 2026 (2026-06-01 to 2026-06-30): which acquisition channel delivered the best ROAS? Then rank the enterprise-segment campaigns on ROAS using open_analysis followed by analysis_summary. Finish with a one-line budget recommendation.",
+        "elapsed_seconds": 11.26,
+        "tool_calls": [
+          {
+            "turn": 0,
+            "tool": "top_channels",
+            "arguments": {
+              "end_date": "2026-06-30",
+              "start_date": "2026-06-01"
+            },
+            "ok": true,
+            "status": 200,
+            "served_by_replica": "stateless-1",
+            "category": "ok",
+            "latency_ms": 4.16
+          },
+          {
+            "turn": 0,
+            "tool": "list_campaigns",
+            "arguments": {
+              "segment": "enterprise"
+            },
+            "ok": true,
+            "status": 200,
+            "served_by_replica": "stateless-3",
+            "category": "ok",
+            "latency_ms": 3.22
+          },
+          {
+            "turn": 1,
+            "tool": "open_analysis",
+            "arguments": {
+              "metric": "roas",
+              "start_date": "2026-06-01",
+              "campaign_ids": [
+                "cmp_1002",
+                "cmp_1005",
+                "cmp_1008",
+                "cmp_1011"
+              ],
+              "end_date": "2026-06-30"
+            },
+            "ok": true,
+            "status": 200,
+            "served_by_replica": "stateless-2",
+            "category": "ok",
+            "latency_ms": 8.95
+          },
+          {
+            "turn": 2,
+            "tool": "analysis_summary",
+            "arguments": {
+              "analysis_ref": "anl_eyJjYW1wYWlnbl9pZHMiOlsiY21wXzEwMDIiLCJjbXBfMTAwNSIsImNtcF8xMDA4IiwiY21wXzEwMTEiXSwiZW5kX2RhdGUiOiIyMDI2LTA2LTMwIiwibWV0cmljIjoicm9hcyIsInN0YXJ0X2RhdGUiOiIyMDI2LTA2LTAxIn0.sOoxWPv2Yy4KfCgK5LVVUg"
+            },
+            "ok": true,
+            "status": 200,
+            "served_by_replica": "stateless-1",
+            "category": "ok",
+            "latency_ms": 4.29
+          }
+        ],
+        "tool_call_count": 4,
+        "tool_calls_succeeded": 4,
+        "tool_call_failure_rate": 0.0,
+        "replicas_used": [
+          "stateless-1",
+          "stateless-2",
+          "stateless-3"
+        ],
+        "transcript": [
+          {
+            "role": "system",
+            "note": "loaded 5 tools via tools/list (served by stateless-2)"
+          },
+          {
+            "role": "assistant",
+            "turn": 3,
+            "text": "### Acquisition Channel Performance (June 2026)\n\nFor June 2026 (2026-06-01 to 2026-06-30), **Retargeting** was the top-performing acquisition channel, delivering the highest ROAS at **6.81x**.\n\n#### Channel Breakdown:\n1. **Retargeting:** 6.81x ROAS ($128,980.14 spend | $878,847.77 revenue)\n2. **Email:** 4.33x ROAS ($76,885.48 spend | $332,729.45 revenue)\n3. **Paid Search:** 2.39x ROAS ($161,000.69 spend | $385,074.98 revenue)\n4. **Affiliate:** 2.09x ROAS ($58,024.39 spend | $121,242.06 revenue)\n5. **Paid Social:** 1.47x ROAS ($82,886.13 spend | $121,477.76 revenue)\n6. **Display:** 1.33x ROAS ($177,421.60 spend | $236,371.91 revenue)\n\n---\n\n### Enterprise-Segment Campaign ROAS Ranking\n\nAnalysis Reference: `anl_eyJjYW1wYWlnbl9pZHMiOlsiY21wXzEwMDIiLCJjbXBfMTAwNSIsImNtcF8xMDA4IiwiY21wXzEwMTEiXSwiZW5kX2RhdGUiOiIyMDI2LTA2LTMwIiwibWV0cmljIjoicm9hcyIsInN0YXJ0X2RhdGUiOiIyMDI2LTA2LTAxIn0.sOoxWPv2Yy4KfCgK5LVVUg`\n\n| Rank | Campaign Name | Channel | Spend (USD) | Revenue (USD) | ROAS |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| **1** | **Competitor Switch Campaign** (`cmp_1005`) | Retargeting | $100,932.48 | $727,335.02 | **7.21x** |\n| **2** | **Field Event Follow-Up** (`cmp_1011`) | Retargeting | $28,047.66 | $151,512.75 | **5.40x** |\n| **3** | **Mid-Market Webinar Series** (`cmp_1002`) | Display | $87,969.35 | $120,828.45 | **1.37x** |\n| **4** | **Pricing Page Remarketing** (`cmp_1008`) | Display | $89,452.25 | $115,543.46 | **1.29x** |\n\n---\n\n### Budget Recommendation\n\n**Recommendation:** Shift budget away from low-efficiency Enterprise display campaigns (`cmp_1002` and `cmp_1008`) and reallocate it to high-performing Retargeting campaigns (`cmp_1005` and `cmp_1011`) to maximize overall enterprise revenue and return on ad spend."
+          }
+        ],
+        "final_answer": "### Acquisition Channel Performance (June 2026)\n\nFor June 2026 (2026-06-01 to 2026-06-30), **Retargeting** was the top-performing acquisition channel, delivering the highest ROAS at **6.81x**.\n\n#### Channel Breakdown:\n1. **Retargeting:** 6.81x ROAS ($128,980.14 spend | $878,847.77 revenue)\n2. **Email:** 4.33x ROAS ($76,885.48 spend | $332,729.45 revenue)\n3. **Paid Search:** 2.39x ROAS ($161,000.69 spend | $385,074.98 revenue)\n4. **Affiliate:** 2.09x ROAS ($58,024.39 spend | $121,242.06 revenue)\n5. **Paid Social:** 1.47x ROAS ($82,886.13 spend | $121,477.76 revenue)\n6. **Display:** 1.33x ROAS ($177,421.60 spend | $236,371.91 revenue)\n\n---\n\n### Enterprise-Segment Campaign ROAS Ranking\n\nAnalysis Reference: `anl_eyJjYW1wYWlnbl9pZHMiOlsiY21wXzEwMDIiLCJjbXBfMTAwNSIsImNtcF8xMDA4IiwiY21wXzEwMTEiXSwiZW5kX2RhdGUiOiIyMDI2LTA2LTMwIiwibWV0cmljIjoicm9hcyIsInN0YXJ0X2RhdGUiOiIyMDI2LTA2LTAxIn0.sOoxWPv2Yy4KfCgK5LVVUg`\n\n| Rank | Campaign Name | Channel | Spend (USD) | Revenue (USD) | ROAS |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| **1** | **Competitor Switch Campaign** (`cmp_1005`) | Retargeting | $100,932.48 | $727,335.02 | **7.21x** |\n| **2** | **Field Event Follow-Up** (`cmp_1011`) | Retargeting | $28,047.66 | $151,512.75 | **5.40x** |\n| **3** | **Mid-Market Webinar Series** (`cmp_1002`) | Display | $87,969.35 | $120,828.45 | **1.37x** |\n| **4** | **Pricing Page Remarketing** (`cmp_1008`) | Display | $89,452.25 | $115,543.46 | **1.29x** |\n\n---\n\n### Budget Recommendation\n\n**Recommendation:** Shift budget away from low-efficiency Enterprise display campaigns (`cmp_1002` and `cmp_1008`) and reallocate it to high-performing Retargeting campaigns (`cmp_1005` and `cmp_1011`) to maximize overall enterprise revenue and return on ad spend.",
+        "completed_task": true
+      }
+    },
+    "session-rr": {
+      "topology": "session-rr",
+      "label": "A. Session-based, plain round-robin",
+      "replicas": 3,
+      "episodes_requested": 8,
+      "episodes_run": 8,
+      "episodes_with_answer": 2,
+      "mcp_request_attempts": 85,
+      "mcp_requests_succeeded": 27,
+      "observed_failure_rate": 0.682353,
+      "predicted_failure_rate": 0.666667,
+      "delta_vs_prediction": 0.015686,
+      "error_taxonomy": {
+        "session_not_found": 58,
+        "ok": 27
+      },
+      "replica_distribution": {
+        "sess-1": 28,
+        "sess-2": 29,
+        "sess-3": 28
+      },
+      "attempts_per_successful_request": 3.148,
+      "episodes_that_never_started": 0,
+      "episodes": [
+        {
+          "episode": 0,
+          "task": "For June 2026 (2026-06-01 to 2026-06-30): which acquisition channel delivered the best ROAS? Then rank the enterprise-segment campaigns on ROAS using open_analysis followed by analysis_summary. Finish with a one-line budget recommendation.",
+          "mcp_request_attempts": 12,
+          "mcp_requests_succeeded": 4,
+          "discovery_attempts": 2,
+          "distinct_replicas": 3,
+          "produced_answer": false,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 12.29
+        },
+        {
+          "episode": 1,
+          "task": "For May 2026 (2026-05-01 to 2026-05-31): list the active campaigns, report the best channel by ROAS, and use open_analysis then analysis_summary to rank the mid_market campaigns by ROAS. End with one sentence on what to cut.",
+          "mcp_request_attempts": 16,
+          "mcp_requests_succeeded": 5,
+          "discovery_attempts": 2,
+          "distinct_replicas": 3,
+          "produced_answer": false,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 17.57
+        },
+        {
+          "episode": 2,
+          "task": "Across the whole dataset: which channel has the worst ROAS? Pull the metrics for the two worst campaigns on that channel, then use open_analysis and analysis_summary to rank the enterprise campaigns by cpa_usd. Give one recommendation.",
+          "mcp_request_attempts": 4,
+          "mcp_requests_succeeded": 1,
+          "discovery_attempts": 2,
+          "distinct_replicas": 2,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 8.1
+        },
+        {
+          "episode": 3,
+          "task": "For July 2026 (2026-07-01 to 2026-07-31): report the top three channels by ROAS, then use open_analysis followed by analysis_summary to rank the paid_search campaigns by conversions. Close with a one-line takeaway.",
+          "mcp_request_attempts": 12,
+          "mcp_requests_succeeded": 4,
+          "discovery_attempts": 2,
+          "distinct_replicas": 3,
+          "produced_answer": false,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 11.45
+        },
+        {
+          "episode": 4,
+          "task": "For June 2026 (2026-06-01 to 2026-06-30): which acquisition channel delivered the best ROAS? Then rank the enterprise-segment campaigns on ROAS using open_analysis followed by analysis_summary. Finish with a one-line budget recommendation.",
+          "mcp_request_attempts": 12,
+          "mcp_requests_succeeded": 4,
+          "discovery_attempts": 2,
+          "distinct_replicas": 3,
+          "produced_answer": false,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 11.72
+        },
+        {
+          "episode": 5,
+          "task": "For May 2026 (2026-05-01 to 2026-05-31): list the active campaigns, report the best channel by ROAS, and use open_analysis then analysis_summary to rank the mid_market campaigns by ROAS. End with one sentence on what to cut.",
+          "mcp_request_attempts": 7,
+          "mcp_requests_succeeded": 2,
+          "discovery_attempts": 2,
+          "distinct_replicas": 3,
+          "produced_answer": true,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 12.29
+        },
+        {
+          "episode": 6,
+          "task": "Across the whole dataset: which channel has the worst ROAS? Pull the metrics for the two worst campaigns on that channel, then use open_analysis and analysis_summary to rank the enterprise campaigns by cpa_usd. Give one recommendation.",
+          "mcp_request_attempts": 10,
+          "mcp_requests_succeeded": 3,
+          "discovery_attempts": 2,
+          "distinct_replicas": 3,
+          "produced_answer": false,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 11.86
+        },
+        {
+          "episode": 7,
+          "task": "For July 2026 (2026-07-01 to 2026-07-31): report the top three channels by ROAS, then use open_analysis followed by analysis_summary to rank the paid_search campaigns by conversions. Close with a one-line takeaway.",
+          "mcp_request_attempts": 12,
+          "mcp_requests_succeeded": 4,
+          "discovery_attempts": 2,
+          "distinct_replicas": 3,
+          "produced_answer": false,
+          "gave_up_at_discovery": false,
+          "elapsed_seconds": 11.56
+        }
+      ],
+      "example_run": {
+        "discovery_attempts": [
+          {
+            "attempt": 0,
+            "tool": "tools/list",
+            "ok": false,
+            "status": 404,
+            "served_by_replica": "sess-2",
+            "category": "session_not_found",
+            "latency_ms": 4.49
+          },
+          {
+            "attempt": 1,
+            "tool": "tools/list",
+            "ok": true,
+            "status": 200,
+            "served_by_replica": "sess-3",
+            "category": "ok",
+            "latency_ms": 2.45
+          }
+        ],
+        "topology": "session-rr",
+        "label": "A. Session-based, plain round-robin",
+        "task": "Across the whole dataset: which channel has the worst ROAS? Pull the metrics for the two worst campaigns on that channel, then use open_analysis and analysis_summary to rank the enterprise campaigns by cpa_usd. Give one recommendation.",
+        "elapsed_seconds": 8.1,
+        "tool_calls": [
+          {
+            "turn": 0,
+            "tool": "top_channels",
+            "arguments": {
+              "start_date": "2026-05-01",
+              "limit": 6,
+              "end_date": "2026-07-31"
+            },
+            "ok": false,
+            "status": 404,
+            "served_by_replica": "sess-1",
+            "category": "session_not_found",
+            "latency_ms": 5.15,
+            "error_detail": "Session not found: eac2e732f1694ec1b7ab2cf81d926103 is unknown to sess-1"
+          },
+          {
+            "turn": 1,
+            "tool": "list_campaigns",
+            "arguments": {},
+            "ok": false,
+            "status": 404,
+            "served_by_replica": "sess-2",
+            "category": "session_not_found",
+            "latency_ms": 5.6,
+            "error_detail": "Session not found: eac2e732f1694ec1b7ab2cf81d926103 is unknown to sess-2"
+          }
+        ],
+        "tool_call_count": 2,
+        "tool_calls_succeeded": 0,
+        "tool_call_failure_rate": 1.0,
+        "replicas_used": [
+          "sess-1",
+          "sess-2"
+        ],
+        "transcript": [
+          {
+            "role": "system",
+            "note": "loaded 5 tools via tools/list (served by sess-3)"
+          },
+          {
+            "role": "assistant",
+            "turn": 2,
+            "text": "I encountered a technical error when attempting to query the campaign analytics database:\n\n* **Tool Call Failure:** `top_channels` and `list_campaigns` both failed at the transport layer with the error `Session not found`.\n\nBecause I cannot invent or guess figures, I cannot determine which channel had the worst ROAS, pull campaign metrics, or perform the ranking analysis at this time.\n\n### Next Steps Once the Connection is Restored:\n1. **Identify Worst ROAS Channel:** Call `top_channels` across the full date range (`2026-05-01` to `2026-07-31`).\n2. **Analyze Lowest-Performing Campaigns:** Query campaigns on that channel using `list_campaigns` and `get_campaign_metrics` to isolate the two with the lowest ROAS.\n3. **Enterprise CPA Ranking:** Execute `open_analysis` filtering for `segment: enterprise` with metric `cpa_usd`, followed by `analysis_summary`.\n4. **Recommendation:** Provide a data-backed recommendation (e.g., budget re-allocation or bid adjustment) once the metrics are available.\n\nPlease resolve the MCP server session issue and re-submit the request."
+          }
+        ],
+        "final_answer": "I encountered a technical error when attempting to query the campaign analytics database:\n\n* **Tool Call Failure:** `top_channels` and `list_campaigns` both failed at the transport layer with the error `Session not found`.\n\nBecause I cannot invent or guess figures, I cannot determine which channel had the worst ROAS, pull campaign metrics, or perform the ranking analysis at this time.\n\n### Next Steps Once the Connection is Restored:\n1. **Identify Worst ROAS Channel:** Call `top_channels` across the full date range (`2026-05-01` to `2026-07-31`).\n2. **Analyze Lowest-Performing Campaigns:** Query campaigns on that channel using `list_campaigns` and `get_campaign_metrics` to isolate the two with the lowest ROAS.\n3. **Enterprise CPA Ranking:** Execute `open_analysis` filtering for `segment: enterprise` with metric `cpa_usd`, followed by `analysis_summary`.\n4. **Recommendation:** Provide a data-backed recommendation (e.g., budget re-allocation or bid adjustment) once the metrics are available.\n\nPlease resolve the MCP server session issue and re-submit the request.",
+        "completed_task": true
+      }
+    }
+  },
+  "token_usage": {
+    "prompt_tokens": 204128,
+    "completion_tokens": 12109,
+    "total_tokens": 234961,
+    "requests": 91
+  }
+}
