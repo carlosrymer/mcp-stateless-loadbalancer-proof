@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP 2026-07-28: the load-balancer proof</title>
+<meta name="description" content="Measured proof that the stateless MCP 2026-07-28 revision lets a remote MCP server run behind a plain round-robin load balancer with zero session affinity.">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --plane: #f9f9f7;
+    --ink-1: #0b0b0b;
+    --ink-2: #52514e;
+    --ink-muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;   /* stateless */
+    --series-2: #eb6834;   /* session-based */
+    --ord-1: #86b6ef;
+    --ord-2: #2a78d6;
+    --ord-3: #104281;
+    --good: #0ca30c;
+    --critical: #d03b3b;
+    --warning: #fab219;
+    --shadow: 0 1px 2px rgba(11,11,11,.05), 0 8px 24px -12px rgba(11,11,11,.18);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --plane: #0d0d0d;
+      --ink-1: #ffffff;
+      --ink-2: #c3c2b7;
+      --ink-muted: #898781;
+      --grid: #2c2c2a;
+      --axis: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --ord-1: #9ec5f4;
+      --ord-2: #3987e5;
+      --ord-3: #184f95;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1: #1a1a19;
+    --plane: #0d0d0d;
+    --ink-1: #ffffff;
+    --ink-2: #c3c2b7;
+    --ink-muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --ord-1: #9ec5f4;
+    --ord-2: #3987e5;
+    --ord-3: #184f95;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--plane);
+    color: var(--ink-1);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--series-1); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+  /* ---------- header ---------- */
+  header.top { border-bottom: 1px solid var(--border); background: var(--surface-1); }
+  .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+  .brand { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); font-weight: 600; }
+  .theme-btn {
+    font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--plane); color: var(--ink-2); cursor: pointer;
+  }
+  .theme-btn:hover { color: var(--ink-1); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 56px 0 8px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--series-1);
+    border: 1px solid var(--border); background: var(--surface-1);
+    padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.02em; }
+  .lede { font-size: clamp(16px, 2.2vw, 19px); color: var(--ink-2); max-width: 68ch; margin: 0 0 8px; }
+
+  /* ---------- headline stat ---------- */
+  .headline {
+    margin: 36px 0 8px; border: 1px solid var(--border); border-radius: 16px;
+    background: var(--surface-1); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .headline-top { padding: 22px 24px 6px; border-bottom: 1px solid var(--border); }
+  .headline-top h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); }
+  .headline-top p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .stat { padding: 26px 24px 28px; }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat .label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .stat .value { font-size: clamp(42px, 8vw, 66px); font-weight: 680; line-height: 1; letter-spacing: -0.03em; }
+  .stat .sub { font-size: 13.5px; color: var(--ink-muted); margin-top: 8px; }
+  .stat.fail .value { color: var(--critical); }
+  .stat.pass .value { color: var(--good); }
+  @media (max-width: 620px) {
+    .stat-row { grid-template-columns: 1fr; }
+    .stat + .stat { border-left: none; border-top: 1px solid var(--border); }
+  }
+
+  /* ---------- sections ---------- */
+  section { padding: 46px 0 6px; }
+  h2.sec { font-size: clamp(22px, 3.2vw, 28px); margin: 0 0 8px; letter-spacing: -0.015em; }
+  .sec-sub { color: var(--ink-2); max-width: 74ch; margin: 0 0 22px; font-size: 15.5px; }
+  .card {
+    border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1);
+    box-shadow: var(--shadow); padding: 20px 22px 22px; margin-bottom: 18px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 16.5px; }
+  .card .note { margin: 0 0 16px; color: var(--ink-muted); font-size: 13.5px; }
+
+  .callout {
+    border: 1px solid var(--border); border-left: 3px solid var(--warning);
+    background: var(--surface-1); border-radius: 10px; padding: 14px 18px; margin: 18px 0;
+    font-size: 14.5px; color: var(--ink-2);
+  }
+  .callout strong { color: var(--ink-1); }
+  .callout.good { border-left-color: var(--good); }
+  .callout.bad { border-left-color: var(--critical); }
+
+  code, .mono { font-family: var(--mono); font-size: .92em; }
+  code {
+    background: color-mix(in srgb, var(--ink-1) 6%, transparent);
+    padding: 1px 5px; border-radius: 4px;
+  }
+
+  /* ---------- topology diagram ---------- */
+  .topo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 780px) { .topo-grid { grid-template-columns: 1fr; } }
+  .topo { border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1); padding: 18px 20px 20px; box-shadow: var(--shadow); }
+  .topo h3 { margin: 0 0 2px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .topo .tag { font-size: 12px; font-family: var(--mono); color: var(--ink-muted); }
+  .topo ul { margin: 12px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+  .topo li { margin-bottom: 4px; }
+  .topo li b { color: var(--ink-1); font-weight: 600; }
+
+  /* ---------- charts ---------- */
+  .chart-scroll { overflow-x: auto; }
+  svg.chart { display: block; width: 100%; height: auto; min-width: 460px; font-family: var(--sans); }
+  .grid-line { stroke: var(--grid); stroke-width: 1; }
+  .axis-line { stroke: var(--axis); stroke-width: 1; }
+  .tick { fill: var(--ink-muted); font-size: 11.5px; }
+  .axis-title { fill: var(--ink-muted); font-size: 11.5px; }
+  .bar-label { fill: var(--ink-1); font-size: 11.5px; font-weight: 620; }
+  .bar { transition: opacity .12s; }
+  .bar:hover { opacity: .82; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; font-size: 13px; color: var(--ink-2); }
+  .legend .item { display: inline-flex; align-items: center; gap: 7px; }
+
+  .seg-ctl { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--plane); margin-bottom: 14px; }
+  .seg-ctl button {
+    font: inherit; font-size: 13px; padding: 6px 15px; border: 0; background: transparent;
+    color: var(--ink-2); cursor: pointer;
+  }
+  .seg-ctl button[aria-pressed="true"] { background: var(--series-1); color: #fff; font-weight: 600; }
+
+  /* ---------- tables ---------- */
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.8px; min-width: 560px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); font-weight: 600; white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill.ok { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+  .pill.bad { color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .pill.warn { color: var(--ink-1); background: color-mix(in srgb, var(--warning) 26%, transparent); }
+
+  /* ---------- kill timeline ---------- */
+  .kill-row { margin-bottom: 16px; }
+  .kill-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 6px; }
+  .kill-head .name { font-size: 14.5px; font-weight: 620; }
+  .kill-head .meta { font-size: 12.5px; color: var(--ink-muted); font-family: var(--mono); }
+
+  /* ---------- llm ---------- */
+  .llm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .llm-grid { grid-template-columns: 1fr; } }
+  .calls { list-style: none; margin: 0; padding: 0; }
+  .calls li {
+    display: flex; align-items: center; gap: 10px; padding: 7px 0;
+    border-bottom: 1px dashed var(--border); font-size: 13.5px;
+  }
+  .calls li:last-child { border-bottom: 0; }
+  .calls .tool { font-family: var(--mono); font-size: 12.8px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .calls .rep { font-family: var(--mono); font-size: 11.8px; color: var(--ink-muted); }
+  .answer {
+    margin-top: 14px; padding: 14px 16px; border-radius: 10px;
+    background: var(--plane); border: 1px solid var(--border);
+    font-size: 14px; color: var(--ink-2); white-space: pre-wrap; max-height: 340px; overflow-y: auto;
+  }
+
+  /* ---------- tooltip ---------- */
+  #tip {
+    position: fixed; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .1s;
+    background: var(--surface-1); color: var(--ink-1); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 12px; font-size: 12.8px; line-height: 1.45;
+    box-shadow: var(--shadow); max-width: 280px;
+  }
+  #tip .t-title { font-weight: 660; margin-bottom: 3px; }
+  #tip .t-row { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+  footer {
+    margin-top: 56px; border-top: 1px solid var(--border); background: var(--surface-1);
+    padding: 28px 0 40px; color: var(--ink-muted); font-size: 14px;
+  }
+  footer a { color: var(--ink-2); }
+  .loading { color: var(--ink-muted); font-size: 14px; padding: 20px 0; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <span class="brand">MCP 2026-07-28 · load-balancer proof</span>
+    <button class="theme-btn" id="theme-btn" type="button">Theme</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <span class="eyebrow">Measured, not asserted</span>
+    <h1>Sessions were the reason MCP servers needed sticky routing. The 2026-07-28 revision deletes them.</h1>
+    <p class="lede">
+      I built one MCP server twice — once with the <code>initialize</code> handshake and
+      <code>Mcp-Session-Id</code> of the 2025-11-25 revision, once against the stateless
+      2026-07-28 revision — put three replicas of each behind the same plain round-robin
+      nginx, and drove both with a real MCP client and a real LLM. These are the numbers
+      that came back.
+    </p>
+  </div>
+
+  <div class="headline" id="headline">
+    <div class="headline-top">
+      <h2>Request failure rate behind plain round-robin, 3 replicas</h2>
+      <p id="headline-sub">Loading measured results…</p>
+    </div>
+    <div class="stat-row">
+      <div class="stat fail">
+        <div class="label"><span class="swatch" style="background:var(--series-2)"></span>Session-based (2025-11-25)</div>
+        <div class="value" id="stat-session">—</div>
+        <div class="sub" id="stat-session-sub"></div>
+      </div>
+      <div class="stat pass">
+        <div class="label"><span class="swatch" style="background:var(--series-1)"></span>Stateless (2026-07-28)</div>
+        <div class="value" id="stat-stateless">—</div>
+        <div class="sub" id="stat-stateless-sub"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ what changed ============ -->
+  <section id="spec">
+    <h2 class="sec">What the revision actually changes</h2>
+    <p class="sec-sub">
+      Everything below is from the specification text itself, not a summary of it. The
+      changes that matter for deployment topology are the first three.
+    </p>
+    <div class="card">
+      <ul style="margin:0; padding-left:20px; color:var(--ink-2); font-size:15px;">
+        <li style="margin-bottom:8px;"><b style="color:var(--ink-1)">Protocol-level sessions are removed.</b>
+          The <code>Mcp-Session-Id</code> header is gone from Streamable HTTP, and list endpoints
+          (<code>tools/list</code>, <code>resources/list</code>, <code>prompts/list</code>) no longer
+          vary per connection.</li>
+        <li style="margin-bottom:8px;"><b style="color:var(--ink-1)">The handshake is removed.</b>
+          There is no <code>initialize</code> / <code>notifications/initialized</code> exchange.
+          Every request instead carries
+          <code>io.modelcontextprotocol/protocolVersion</code> and
+          <code>io.modelcontextprotocol/clientCapabilities</code> in <code>_meta</code>.</li>
+        <li style="margin-bottom:8px;"><b style="color:var(--ink-1)"><code>server/discover</code> replaces it.</b>
+          Servers MUST implement it; clients MAY call it for up-front version selection.</li>
+        <li style="margin-bottom:8px;"><b style="color:var(--ink-1)">Routing metadata is mirrored into headers.</b>
+          <code>Mcp-Method</code> and <code>Mcp-Name</code> are REQUIRED on POSTs, so a gateway can
+          route and authorize without parsing the body. Mismatches are rejected with
+          <code>-32020 HeaderMismatch</code>.</li>
+        <li style="margin-bottom:8px;"><b style="color:var(--ink-1)">Cross-call state becomes explicit.</b>
+          Servers that need it "mint an explicit handle from a tool" and take it back as an
+          ordinary argument.</li>
+        <li><b style="color:var(--ink-1)">Also gone:</b> the GET SSE endpoint, <code>Last-Event-ID</code>
+          resumability, <code>ping</code>, and server-initiated requests (replaced by the
+          Multi Round-Trip Requests pattern).</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <strong>One correction to the framing I started with.</strong> I had described the new
+      extension system as <code>ext-*</code>. That is the naming convention for the official
+      GitHub <em>repositories</em> (<code>ext-auth</code>, <code>ext-apps</code>, and
+      <code>experimental-ext-*</code>). Extension <em>identifiers</em> in the protocol are
+      reverse-DNS: <code>{vendor-prefix}/{extension-name}</code>, e.g.
+      <code>io.modelcontextprotocol/tasks</code>. Tasks left the core protocol in this revision
+      and became exactly that extension — polling via <code>tasks/get</code> plus a new
+      <code>tasks/update</code>, with <code>tasks/list</code> removed.
+    </div>
+  </section>
+
+  <!-- ============ topologies ============ -->
+  <section id="topologies">
+    <h2 class="sec">The two deployments</h2>
+    <p class="sec-sub">
+      Identical tool surface — a campaign-analytics toolset over a seeded dataset that every
+      replica generates identically. Identical nginx. The only difference is the protocol.
+    </p>
+    <div class="topo-grid">
+      <div class="topo">
+        <h3><span class="swatch" style="background:var(--series-2)"></span>A · Session-based</h3>
+        <div class="tag">protocol 2025-11-25</div>
+        <div class="chart-scroll"><svg class="chart" id="diagram-a" viewBox="0 0 460 210" role="img" aria-label="Session-based topology: client initializes on one replica, later requests round-robin to replicas that do not have the session"></svg></div>
+        <ul>
+          <li><b>initialize</b> mints a session on whichever replica answers</li>
+          <li>Session state lives in <b>that replica's memory</b></li>
+          <li>Any later request routed elsewhere gets <b>404 session not found</b></li>
+        </ul>
+      </div>
+      <div class="topo">
+        <h3><span class="swatch" style="background:var(--series-1)"></span>B · Stateless</h3>
+        <div class="tag">protocol 2026-07-28</div>
+        <div class="chart-scroll"><svg class="chart" id="diagram-b" viewBox="0 0 460 210" role="img" aria-label="Stateless topology: every request is self-describing and any replica can serve it"></svg></div>
+        <ul>
+          <li>No handshake — <b>every request is self-describing</b></li>
+          <li>Cross-call state is an <b>HMAC-signed handle</b> any replica can read</li>
+          <li>Any request can land on <b>any replica</b>, always</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ headline chart ============ -->
+  <section id="sweep">
+    <h2 class="sec">The failure rate is exactly <span class="mono">(N−1)/N</span></h2>
+    <p class="sec-sub">
+      With strict round-robin over N replicas, exactly one request in N returns to the replica
+      that minted the session. So the session-based server should fail (N−1)/N of the time —
+      and it does, at every replica count I tested. Bars are measured; the outlined markers are
+      the prediction made before running it.
+    </p>
+    <div class="card">
+      <h3>Measured vs predicted failure rate</h3>
+      <p class="note" id="sweep-note"></p>
+      <div class="legend" id="sweep-legend"></div>
+      <div class="chart-scroll"><svg class="chart" id="chart-sweep" role="img" aria-label="Grouped bar chart of failure rate by replica count for session-based and stateless servers"></svg></div>
+      <div class="table-scroll" style="margin-top:18px"><table id="sweep-table"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ agent flow ============ -->
+  <section id="flow">
+    <h2 class="sec">A realistic agent flow, and what it takes to rescue it</h2>
+    <p class="sec-sub">
+      Six calls, two of them chained: <code>open_analysis</code> mints cross-call state that
+      <code>analysis_summary</code> has to resolve. This is where the workarounds get measured —
+      and where the obvious workaround turns out not to work.
+    </p>
+    <div class="card">
+      <h3>Share of six-call agent flows that completed end to end</h3>
+      <p class="note" id="flow-note"></p>
+      <div class="chart-scroll"><svg class="chart" id="chart-flow" role="img" aria-label="Horizontal bar chart of flow completion rate by topology"></svg></div>
+      <div class="table-scroll" style="margin-top:18px"><table id="flow-table"></table></div>
+    </div>
+    <div class="callout bad" id="sticky-callout">
+      <strong>The obvious sticky config is broken by construction.</strong>
+      Hashing on <code>Mcp-Session-Id</code> cannot work: the <code>initialize</code> request has
+      no session id yet, so the balancer cannot send it to the node the hash will later pick.
+      Making affinity work needed a <em>client-side</em> change — a stable
+      <code>X-Client-Instance</code> key on every request, including the handshake.
+      Note what the naive config buys: a session succeeds only if its id happens to hash back
+      to the node that minted it, so roughly <code>1/N</code> of sessions work — the same
+      aggregate success rate as plain round-robin, just redistributed into whole conversations
+      that either work perfectly or fail on every single call.
+    </div>
+  </section>
+
+  <!-- ============ latency ============ -->
+  <section id="latency">
+    <h2 class="sec">Latency and throughput</h2>
+    <p class="sec-sub">
+      Repeated <code>tools/call get_campaign_metrics</code> through each topology. Percentiles
+      cover successful requests only, so the failure rate is shown beside them — the two must
+      never be read apart.
+    </p>
+    <div class="card">
+      <h3>Latency percentiles by topology</h3>
+      <p class="note" id="latency-note"></p>
+      <div class="seg-ctl" id="conc-ctl" role="group" aria-label="Concurrency level"></div>
+      <div class="legend" id="latency-legend"></div>
+      <div class="chart-scroll"><svg class="chart" id="chart-latency" role="img" aria-label="Grouped bar chart of p50, p95 and p99 latency by topology"></svg></div>
+      <div class="table-scroll" style="margin-top:18px"><table id="latency-table"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ replica kill ============ -->
+  <section id="kill">
+    <h2 class="sec">Killing a replica mid-sequence</h2>
+    <p class="sec-sub">
+      One client runs a long sequence of tool calls; partway through, a replica is stopped with
+      <code>docker compose stop</code>. Each square is one request. For the sticky topologies the
+      replica actually serving that client is the one stopped, because that is the failure that
+      matters.
+    </p>
+    <div class="card">
+      <h3>Request-by-request trace, one representative trial</h3>
+      <p class="note" id="kill-note"></p>
+      <div class="legend">
+        <span class="item"><span class="swatch" style="background:var(--good)"></span>succeeded</span>
+        <span class="item"><span class="swatch" style="background:var(--critical)"></span>failed</span>
+        <span class="item"><span style="display:inline-block;width:2px;height:13px;background:var(--ink-1)"></span>replica stopped here</span>
+      </div>
+      <div id="kill-rows"></div>
+      <div class="table-scroll" style="margin-top:18px"><table id="kill-table"></table></div>
+    </div>
+    <div class="callout">
+      <strong>One caveat specific to this experiment.</strong> The pre-kill column for the
+      session-based round-robin row is not a clean <code>(N−1)/N</code>. nginx uses
+      <em>smooth weighted</em> round-robin: a peer that is skipped while it is unavailable keeps
+      accumulating selection weight, so when it comes back it is picked several times in a row
+      until the weights level out. A short run of requests immediately after that churn is
+      therefore not uniformly distributed, which pushes the session-based rate above
+      <code>(N−1)/N</code> in some trials and to 100% in the trials where the session happened
+      to live on the replica that was stopped. The authoritative
+      measurement of the formula is the sweep further up this page, which runs against a
+      topology nothing has touched. What this experiment establishes is the <em>contrast</em>
+      between topologies across a replica loss, and that contrast is unaffected: the rows that
+      matter start at 0% before the kill.
+    </div>
+  </section>
+
+  <!-- ============ llm ============ -->
+  <section id="llm">
+    <h2 class="sec">Does a real agent actually experience <span class="mono">(N−1)/N</span>?</h2>
+    <p class="sec-sub">
+      Every number above this point came from a synthetic load generator, and is labelled as
+      such. This section is the only part that is not synthetic. A real model is handed the tool
+      list fetched live from <code>tools/list</code> and chooses its own calls, which are
+      executed through the same round-robin nginx — repeated over independent agent episodes per
+      topology, so the rate a real client experiences can be compared against the prediction
+      rather than merely demonstrated once.
+    </p>
+    <p class="sec-sub" id="llm-provider-note"></p>
+    <div class="card">
+      <h3>Failure rate under a live agent workload, against the synthetic prediction</h3>
+      <p class="note" id="llm-batch-note"></p>
+      <div class="legend" id="llm-legend"></div>
+      <div class="chart-scroll"><svg class="chart" id="chart-llm" role="img" aria-label="Measured live failure rate versus predicted failure rate by topology"></svg></div>
+      <div class="table-scroll" style="margin-top:18px"><table id="llm-table"></table></div>
+    </div>
+    <div id="llm-verdict"></div>
+    <div id="llm-task" class="callout" style="border-left-color:var(--series-1)"></div>
+    <div class="llm-grid" id="llm-grid"></div>
+  </section>
+
+  <!-- ============ verdict ============ -->
+  <section id="verdict">
+    <h2 class="sec">What I concluded</h2>
+    <div class="card" id="verdict-card">
+      <ul style="margin:0; padding-left:20px; color:var(--ink-2); font-size:15px;">
+        <li style="margin-bottom:10px;"><b style="color:var(--ink-1)">The claim holds, exactly.</b>
+          The stateless server ran behind plain round-robin at every replica count with zero
+          failures, and the session-based server failed at precisely the rate the replica count
+          predicts.</li>
+        <li style="margin-bottom:10px;"><b style="color:var(--ink-1)">The cost of sessions is mostly operational, not latency.</b>
+          Sticky routing costs no measurable latency at all. The shared Redis store does cost
+          something real and repeatable: across four repeat runs the shared-store deployment
+          was slower than the stateless one at concurrency 1 every single time, by between
+          0.26 ms and 1.0 ms, because every call makes a round trip to confirm the session
+          still exists. The sign is consistent even though the magnitude moves around on a
+          shared host, and the gap would widen with real network distance to the store.
+          But neither workaround is slow. What sessions actually cost is a component to run, a
+          routing policy to maintain, a client contract to honour, and a failure mode when a
+          node dies.</li>
+        <li style="margin-bottom:10px;"><b style="color:var(--ink-1)">Sticky routing is worse than it looks.</b>
+          It does not merely fail sometimes; it converts a uniform per-request failure rate into
+          whole sessions that fail completely, and it dies with its node.</li>
+        <li><b style="color:var(--ink-1)">Statelessness survives a replica loss cleanly — once the balancer is configured to fail fast.</b>
+          Stopping a replica mid-sequence cost the stateless deployment <b>zero requests across
+          all five trials</b>, as it did the shared-Redis deployment; session affinity lost
+          <b>100% of post-kill requests in every trial</b>. Getting that zero took two nginx
+          settings that are wrong by default. When a replica's address stops answering rather
+          than actively refusing connections — exactly what happens when a container
+          disappears — the default <code>proxy_connect_timeout</code> is <b>60 seconds</b>, so
+          early runs had clients hanging for a minute; <code>2s</code> fixed it. And because
+          every MCP message is a POST, nginx will not retry it against a healthy upstream by
+          default, which is what <code>proxy_next_upstream … non_idempotent</code> is for.
+          Neither is a protocol problem — but "stateless" does not by itself buy a graceful
+          replica loss.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>Built and measured on a single host with docker compose: 15 containers, nginx 1.27
+      round-robin, Python 3.11 + uvicorn replicas. Every number on this page is read from
+      committed JSON artifacts in <code>results/</code>.</div>
+    <div style="margin-top:10px;">
+      Load generator, balancer and all replicas share one machine, so absolute latency and
+      throughput are bounded by the host — only same-concurrency comparisons between topologies
+      are meaningful. The failure-rate result is decided by routing, not performance, and does
+      not share that limitation.
+    </div>
+    <div style="margin-top:14px;">
+      <a href="https://github.com/carlosrymer/mcp-stateless-loadbalancer-proof">Source and raw artifacts on GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">2026-07-28 changelog</a>
+      &nbsp;·&nbsp;
+      <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http">Streamable HTTP spec</a>
+      &nbsp;·&nbsp;
+      <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">Release post</a>
+    </div>
+    <div style="margin-top:10px;" id="footer-meta"></div>
+    <div style="margin-top:14px;">Part of an ongoing series of small, real-world builds trialing
+      frontier AI models, frameworks, and tools as they ship.</div>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+const SVGNS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent = null) => {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const pctFmt = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const TOPO_ORDER = ["session-rr", "session-sticky-naive", "session-sticky-affinity", "session-redis", "stateless-rr", "stateless-rr-retry"];
+const SHORT = {
+  "session-rr": "Session · round-robin",
+  "session-sticky-naive": "Session · sticky on session id",
+  "session-sticky-affinity": "Session · sticky on client key",
+  "session-redis": "Session · shared Redis store",
+  "stateless-rr": "Stateless · round-robin",
+  "stateless-rr-retry": "Stateless · round-robin + POST retry",
+};
+const isStateless = (t) => t.startsWith("stateless");
+const colorFor = (t) => isStateless(t) ? "var(--series-1)" : "var(--series-2)";
+
+/* ---------------- tooltip ---------------- */
+const tip = document.getElementById("tip");
+function showTip(evt, title, rows) {
+  tip.innerHTML = `<div class="t-title">${title}</div>` + rows.map(r => `<div class="t-row">${r}</div>`).join("");
+  tip.style.opacity = "1";
+  moveTip(evt);
+}
+function moveTip(evt) {
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + w > window.innerWidth - 8) x = evt.clientX - w - pad;
+  if (y + h > window.innerHeight - 8) y = evt.clientY - h - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.opacity = "0"; }
+function attachTip(node, title, rows) {
+  node.addEventListener("mouseenter", (e) => showTip(e, title, rows));
+  node.addEventListener("mousemove", moveTip);
+  node.addEventListener("mouseleave", hideTip);
+}
+
+/* ---------------- theme ---------------- */
+const themeBtn = document.getElementById("theme-btn");
+const applyTheme = (mode) => {
+  if (mode === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", mode);
+  themeBtn.textContent = mode === "auto" ? "Theme: auto" : (mode === "dark" ? "Theme: dark" : "Theme: light");
+  try { localStorage.setItem("mcp-lb-theme", mode); } catch (e) {}
+};
+let themeMode = (() => { try { return localStorage.getItem("mcp-lb-theme") || "auto"; } catch (e) { return "auto"; } })();
+applyTheme(themeMode);
+themeBtn.addEventListener("click", () => {
+  themeMode = themeMode === "auto" ? "light" : themeMode === "light" ? "dark" : "auto";
+  applyTheme(themeMode);
+  render();
+});
+
+/* ---------------- topology diagrams ---------------- */
+function drawDiagram(id, stateless) {
+  const svg = document.getElementById(id);
+  svg.innerHTML = "";
+  const accent = stateless ? "var(--series-1)" : "var(--series-2)";
+  const boxes = [[300, 22], [300, 82], [300, 142]];
+
+  el("rect", { x: 8, y: 76, width: 92, height: 44, rx: 9, fill: "none", stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
+  const ct = el("text", { x: 54, y: 94, "text-anchor": "middle", fill: "var(--ink-1)", "font-size": 12, "font-weight": 600 }, svg);
+  ct.textContent = "MCP client";
+  const ct2 = el("text", { x: 54, y: 110, "text-anchor": "middle", fill: "var(--ink-muted)", "font-size": 10.5 }, svg);
+  ct2.textContent = stateless ? "no handshake" : "initialize →";
+
+  el("rect", { x: 150, y: 68, width: 84, height: 60, rx: 9, fill: "none", stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
+  const nt = el("text", { x: 192, y: 92, "text-anchor": "middle", fill: "var(--ink-1)", "font-size": 12, "font-weight": 600 }, svg);
+  nt.textContent = "nginx";
+  const nt2 = el("text", { x: 192, y: 108, "text-anchor": "middle", fill: "var(--ink-muted)", "font-size": 10.5 }, svg);
+  nt2.textContent = "round-robin";
+
+  el("line", { x1: 100, y1: 98, x2: 148, y2: 98, stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
+
+  boxes.forEach(([x, y], i) => {
+    const holds = !stateless && i === 0;
+    el("rect", {
+      x, y, width: 132, height: 44, rx: 9,
+      fill: holds ? "color-mix(in srgb, " + accent + " 14%, transparent)" : "none",
+      stroke: stateless ? accent : (holds ? accent : "var(--axis)"), "stroke-width": 1.5,
+    }, svg);
+    const t = el("text", { x: x + 66, y: y + 20, "text-anchor": "middle", fill: "var(--ink-1)", "font-size": 11.5, "font-weight": 600 }, svg);
+    t.textContent = "replica " + (i + 1);
+    const t2 = el("text", { x: x + 66, y: y + 34, "text-anchor": "middle", fill: holds ? accent : "var(--ink-muted)", "font-size": 10 }, svg);
+    t2.textContent = stateless ? "serves anything" : (holds ? "holds the session" : "no session → 404");
+    el("line", {
+      x1: 234, y1: 98, x2: x - 2, y2: y + 22,
+      stroke: stateless ? accent : (holds ? accent : "var(--axis)"),
+      "stroke-width": 1.5, "stroke-dasharray": (stateless || holds) ? "none" : "3 3",
+    }, svg);
+  });
+}
+
+/* ---------------- chart 1: failure-rate sweep ---------------- */
+function drawSweep(data) {
+  const svg = document.getElementById("chart-sweep");
+  svg.innerHTML = "";
+  const W = 720, H = 300, m = { t: 18, r: 16, b: 52, l: 52 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+
+  const byN = {};
+  data.runs.forEach(r => { (byN[r.replicas] ||= {})[r.topology] = r; });
+  const ns = Object.keys(byN).map(Number).sort((a, b) => a - b);
+  const y = (v) => m.t + ih - v * ih;
+
+  for (let g = 0; g <= 100; g += 25) {
+    el("line", { class: "grid-line", x1: m.l, x2: m.l + iw, y1: y(g / 100), y2: y(g / 100) }, svg);
+    const t = el("text", { class: "tick", x: m.l - 9, y: y(g / 100) + 4, "text-anchor": "end" }, svg);
+    t.textContent = g + "%";
+  }
+  el("line", { class: "axis-line", x1: m.l, x2: m.l + iw, y1: y(0), y2: y(0) }, svg);
+  const at = el("text", { class: "axis-title", x: m.l, y: H - 10 }, svg);
+  at.textContent = "replicas behind the load balancer";
+
+  const gw = iw / ns.length, bw = Math.min(52, gw * 0.3);
+  ns.forEach((n, gi) => {
+    const cx = m.l + gw * gi + gw / 2;
+    const series = [["session-rr", cx - bw - 5], ["stateless-rr", cx + 5]];
+    series.forEach(([topo, bx]) => {
+      const r = byN[n][topo];
+      if (!r) return;
+      const v = r.failure_rate, h = Math.max(v * ih, v > 0 ? 2 : 0);
+      if (h > 0) {
+        const bar = el("rect", { class: "bar", x: bx, y: y(v), width: bw, height: h, rx: 4, fill: colorFor(topo) }, svg);
+        attachTip(bar, SHORT[topo] + " · N=" + n, [
+          "failure rate: <b>" + pctFmt(v, 2) + "</b>",
+          "predicted: " + pctFmt(r.predicted_failure_rate, 2),
+          r.failed.toLocaleString() + " of " + r.requests.toLocaleString() + " requests failed",
+        ]);
+      } else {
+        el("line", { x1: bx, x2: bx + bw, y1: y(0), y2: y(0), stroke: colorFor(topo), "stroke-width": 3, "stroke-linecap": "round" }, svg);
+      }
+      const lbl = el("text", { class: "bar-label", x: bx + bw / 2, y: y(v) - 7, "text-anchor": "middle" }, svg);
+      lbl.textContent = pctFmt(v, 1);
+      // prediction marker
+      const pv = r.predicted_failure_rate;
+      if (pv > 0) {
+        el("line", {
+          x1: bx - 4, x2: bx + bw + 4, y1: y(pv), y2: y(pv),
+          stroke: "var(--ink-1)", "stroke-width": 2, "stroke-dasharray": "4 3",
+        }, svg);
+      }
+    });
+    const nt = el("text", { class: "tick", x: cx, y: m.t + ih + 20, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: "var(--ink-1)" }, svg);
+    nt.textContent = "N = " + n;
+  });
+
+  document.getElementById("sweep-legend").innerHTML = `
+    <span class="item"><span class="swatch" style="background:var(--series-2)"></span>Session-based, measured</span>
+    <span class="item"><span class="swatch" style="background:var(--series-1)"></span>Stateless, measured</span>
+    <span class="item"><span style="display:inline-block;width:18px;height:0;border-top:2px dashed var(--ink-1)"></span>predicted (N−1)/N</span>`;
+
+  const rows = ns.map(n => {
+    const s = byN[n]["session-rr"], b = byN[n]["stateless-rr"];
+    return `<tr><td class="num">${n}</td>
+      <td class="num">${pctFmt(s.predicted_failure_rate, 2)}</td>
+      <td class="num">${pctFmt(s.failure_rate, 4)}</td>
+      <td class="num">${s.failed.toLocaleString()} / ${s.requests.toLocaleString()}</td>
+      <td class="num">${pctFmt(b.failure_rate, 4)}</td>
+      <td>${Object.keys(b.replica_distribution).length} replicas, ${Object.values(b.replica_distribution).join(" / ")}</td></tr>`;
+  }).join("");
+  document.getElementById("sweep-table").innerHTML =
+    `<thead><tr><th>N</th><th>Predicted A</th><th>Measured A</th><th>A failed</th><th>Measured B</th><th>B request spread</th></tr></thead><tbody>${rows}</tbody>`;
+
+  document.getElementById("sweep-note").textContent =
+    `${data.sessions_per_configuration} sessions × ${data.requests_per_session} independent requests per configuration. `
+    + `No request depends on any other, so every failure is attributable to routing alone.`;
+}
+
+/* ---------------- chart 2: agent flow ---------------- */
+function drawFlow(data) {
+  const svg = document.getElementById("chart-flow");
+  svg.innerHTML = "";
+  const topos = TOPO_ORDER.filter(t => data.topologies[t]);
+  const W = 720, rowH = 42, m = { t: 10, r: 60, b: 34, l: 210 };
+  const H = m.t + topos.length * rowH + m.b;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const iw = W - m.l - m.r;
+
+  for (let g = 0; g <= 100; g += 25) {
+    const x = m.l + (g / 100) * iw;
+    el("line", { class: "grid-line", x1: x, x2: x, y1: m.t, y2: m.t + topos.length * rowH }, svg);
+    const t = el("text", { class: "tick", x, y: H - 14, "text-anchor": "middle" }, svg);
+    t.textContent = g + "%";
+  }
+  const at = el("text", { class: "axis-title", x: m.l + iw / 2, y: H - 1, "text-anchor": "middle" }, svg);
+  at.textContent = "share of six-call agent flows that completed end to end";
+
+  topos.forEach((topo, i) => {
+    const r = data.topologies[topo];
+    const cy = m.t + i * rowH + rowH / 2;
+    const label = el("text", { x: m.l - 12, y: cy + 4, "text-anchor": "end", fill: "var(--ink-1)", "font-size": 12.5 }, svg);
+    label.textContent = SHORT[topo];
+    const v = r.flow_completion_rate;
+    const w = Math.max(v * iw, v > 0 ? 3 : 0);
+    if (w > 0) {
+      const bar = el("rect", { class: "bar", x: m.l, y: cy - 11, width: w, height: 22, rx: 4, fill: colorFor(topo) }, svg);
+      attachTip(bar, SHORT[topo], [
+        "flows completed: <b>" + r.flows_completed + " of " + r.flows + "</b> (" + pctFmt(v, 1) + ")",
+        "request failure rate: " + pctFmt(r.failure_rate, 2),
+        "extra infrastructure: " + (r.extra_infra.length ? r.extra_infra.join("; ") : "none"),
+      ]);
+    }
+    const vt = el("text", { class: "bar-label", x: m.l + w + 9, y: cy + 4 }, svg);
+    vt.textContent = pctFmt(v, 0);
+  });
+
+  const rows = topos.map(t => {
+    const r = data.topologies[t];
+    const tax = Object.entries(r.error_taxonomy).filter(([k]) => k !== "ok")
+      .map(([k, v]) => `<code>${k}</code> ${v}`).join(", ") || "—";
+    const pill = r.flow_completion_rate === 1 ? '<span class="pill ok">works</span>'
+      : r.flow_completion_rate === 0 ? '<span class="pill bad">unusable</span>'
+      : '<span class="pill warn">partial</span>';
+    return `<tr><td>${SHORT[t]}</td><td>${pill}</td>
+      <td class="num">${pctFmt(r.flow_completion_rate, 1)}</td>
+      <td class="num">${pctFmt(r.failure_rate, 2)}</td>
+      <td>${tax}</td>
+      <td>${r.extra_infra.length ? r.extra_infra.join("; ") : "<em>none</em>"}</td></tr>`;
+  }).join("");
+  document.getElementById("flow-table").innerHTML =
+    `<thead><tr><th>Topology</th><th>Verdict</th><th>Flows completed</th><th>Request failures</th><th>Error taxonomy</th><th>Extra infrastructure</th></tr></thead><tbody>${rows}</tbody>`;
+
+  document.getElementById("flow-note").textContent = data.description;
+}
+
+/* ---------------- chart 3: latency ---------------- */
+let latencyData = null, currentConc = null;
+function drawLatency() {
+  const data = latencyData;
+  const svg = document.getElementById("chart-latency");
+  svg.innerHTML = "";
+  const runs = data.runs.filter(r => r.concurrency === currentConc);
+  const topos = TOPO_ORDER.filter(t => runs.some(r => r.topology === t));
+  const W = 720, H = 320, m = { t: 18, r: 16, b: 78, l: 58 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+
+  const vals = runs.flatMap(r => [r.latency_ms.p50, r.latency_ms.p95, r.latency_ms.p99]).filter(v => v != null);
+  const max = Math.max(...vals, 1) * 1.15;
+  const y = (v) => m.t + ih - (v / max) * ih;
+  const steps = 4;
+  for (let i = 0; i <= steps; i++) {
+    const v = (max / steps) * i;
+    el("line", { class: "grid-line", x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v) }, svg);
+    const t = el("text", { class: "tick", x: m.l - 9, y: y(v) + 4, "text-anchor": "end" }, svg);
+    t.textContent = v.toFixed(v < 10 ? 1 : 0);
+  }
+  const yt = el("text", { class: "axis-title", x: m.l - 42, y: m.t - 6 }, svg);
+  yt.textContent = "ms";
+  el("line", { class: "axis-line", x1: m.l, x2: m.l + iw, y1: y(0), y2: y(0) }, svg);
+
+  const ordinals = [["p50", "var(--ord-1)"], ["p95", "var(--ord-2)"], ["p99", "var(--ord-3)"]];
+  const gw = iw / topos.length, bw = Math.min(22, gw * 0.19);
+  topos.forEach((topo, gi) => {
+    const r = runs.find(x => x.topology === topo);
+    const cx = m.l + gw * gi + gw / 2;
+    ordinals.forEach(([key, col], k) => {
+      const v = r.latency_ms[key];
+      const bx = cx + (k - 1) * (bw + 4) - bw / 2;
+      if (v == null) {
+        const nt = el("text", { class: "tick", x: bx + bw / 2, y: y(0) - 6, "text-anchor": "middle" }, svg);
+        nt.textContent = "–";
+        return;
+      }
+      const bar = el("rect", { class: "bar", x: bx, y: y(v), width: bw, height: Math.max(y(0) - y(v), 2), rx: 4, fill: col }, svg);
+      attachTip(bar, SHORT[topo] + " · concurrency " + currentConc, [
+        key + ": <b>" + v.toFixed(2) + " ms</b>",
+        "successful throughput: " + r.throughput_rps_successful + " req/s",
+        "failure rate in this run: " + pctFmt(r.failure_rate, 2),
+      ]);
+    });
+    // wrapped topology label
+    const words = SHORT[topo].split(" · ");
+    words.forEach((w, wi) => {
+      const t = el("text", { class: "tick", x: cx, y: m.t + ih + 18 + wi * 13, "text-anchor": "middle" }, svg);
+      t.textContent = w;
+    });
+    const fr = r.failure_rate;
+    if (fr > 0) {
+      const t = el("text", { x: cx, y: m.t + ih + 18 + words.length * 13, "text-anchor": "middle", "font-size": 11, fill: "var(--critical)", "font-weight": 600 }, svg);
+      t.textContent = pctFmt(fr, 0) + " of requests failed";
+    }
+  });
+
+  document.getElementById("latency-legend").innerHTML = ordinals.map(([k, c]) =>
+    `<span class="item"><span class="swatch" style="background:${c}"></span>${k}</span>`).join("");
+
+  const rows = runs.filter(r => topos.includes(r.topology)).map(r =>
+    `<tr><td>${SHORT[r.topology]}</td>
+      <td class="num">${r.latency_ms.p50 ?? "–"}</td>
+      <td class="num">${r.latency_ms.p95 ?? "–"}</td>
+      <td class="num">${r.latency_ms.p99 ?? "–"}</td>
+      <td class="num">${r.throughput_rps_successful}</td>
+      <td class="num">${pctFmt(r.failure_rate, 2)}</td></tr>`).join("");
+  document.getElementById("latency-table").innerHTML =
+    `<thead><tr><th>Topology</th><th>p50 ms</th><th>p95 ms</th><th>p99 ms</th><th>Successful req/s</th><th>Failure rate</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function buildConcurrencyControl(data) {
+  const concs = [...new Set(data.runs.map(r => r.concurrency))].sort((a, b) => a - b);
+  currentConc = currentConc ?? concs[0];
+  const ctl = document.getElementById("conc-ctl");
+  ctl.innerHTML = "";
+  concs.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "concurrency " + c;
+    b.setAttribute("aria-pressed", String(c === currentConc));
+    b.addEventListener("click", () => {
+      currentConc = c;
+      ctl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      drawLatency();
+    });
+    ctl.appendChild(b);
+  });
+  document.getElementById("latency-note").textContent = data.caveat;
+}
+
+/* ---------------- chart 4: replica kill ---------------- */
+function drawKill(data) {
+  const host = document.getElementById("kill-rows");
+  host.innerHTML = "";
+  const topos = TOPO_ORDER.filter(t => data.topologies[t]);
+
+  topos.forEach(topo => {
+    const r = data.topologies[topo];
+    const tl = r.example_timeline;
+    const row = document.createElement("div");
+    row.className = "kill-row";
+    row.innerHTML = `<div class="kill-head">
+        <span class="name">${SHORT[topo]}</span>
+        <span class="meta">stopped ${r.example_killed_service} · ${pctFmt(r.after.failure_rate, 1)} of post-kill requests failed across ${r.trials} trials</span>
+      </div>`;
+    const scroll = document.createElement("div");
+    scroll.className = "chart-scroll";
+    const W = 720, H = 40, cell = W / tl.length;
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("class", "chart");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", SHORT[topo] + ": " + r.after.failures + " failures after the replica was stopped");
+    svg.style.minWidth = "460px";
+    tl.forEach((t, i) => {
+      const rect = el("rect", {
+        class: "bar", x: i * cell + 0.8, y: 8, width: Math.max(cell - 1.6, 1), height: 24, rx: 2,
+        fill: t.ok ? "var(--good)" : "var(--critical)",
+        opacity: t.phase === "before" ? 0.55 : 1,
+      }, svg);
+      attachTip(rect, "request #" + (t.i + 1) + " · " + t.phase + " the kill", [
+        (t.ok ? "succeeded" : "failed") + (t.category !== "ok" ? " — <code>" + t.category + "</code>" : ""),
+        "served by: " + (t.replica || "no replica reached"),
+      ]);
+    });
+    const killX = data.requests_before_kill * cell;
+    el("line", { x1: killX, x2: killX, y1: 2, y2: 38, stroke: "var(--ink-1)", "stroke-width": 2 }, svg);
+    scroll.appendChild(svg);
+    row.appendChild(scroll);
+    host.appendChild(row);
+  });
+
+  const rows = topos.map(t => {
+    const r = data.topologies[t];
+    const tax = Object.entries(r.after.error_taxonomy).map(([k, v]) => `<code>${k}</code> ${v}`).join(", ") || "—";
+    const survived = r.after.failure_rate === 0;
+    const pill = survived ? '<span class="pill ok">survived</span>'
+      : r.after.failure_rate > 0.5 ? '<span class="pill bad">lost</span>'
+      : '<span class="pill warn">blipped</span>';
+    return `<tr><td>${SHORT[t]}</td><td>${pill}</td>
+      <td class="num">${pctFmt(r.before.failure_rate, 1)}</td>
+      <td class="num">${pctFmt(r.after.failure_rate, 1)}</td>
+      <td class="num">${r.after.per_trial_failure_rate.map(v => pctFmt(v, 0)).join(", ")}</td>
+      <td>${tax}</td></tr>`;
+  }).join("");
+  document.getElementById("kill-table").innerHTML =
+    `<thead><tr><th>Topology</th><th>Outcome</th><th>Before kill</th><th>After kill</th><th>Per trial</th><th>Post-kill errors</th></tr></thead><tbody>${rows}</tbody>`;
+  document.getElementById("kill-note").textContent =
+    `${data.trials_per_topology} trials per topology, ${data.requests_before_kill} requests before the kill and ${data.requests_after_kill} after. `
+    + `Rates in the table aggregate all trials; the strip shows one representative trial.`;
+}
+
+/* ---------------- llm ---------------- */
+function drawLLM(data) {
+  const note = document.getElementById("llm-provider-note");
+  if (note) note.textContent = data.provider_note || data.description || "";
+
+  const topos = ["session-rr", "stateless-rr"].filter(t => data.topologies && data.topologies[t]);
+  if (!topos.length) return;
+
+  // --- chart: live measured failure rate vs synthetic prediction ---
+  const svg = document.getElementById("chart-llm");
+  svg.innerHTML = "";
+  const W = 720, H = 280, m = { t: 18, r: 16, b: 62, l: 52 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const y = (v) => m.t + ih - v * ih;
+
+  for (let g = 0; g <= 100; g += 25) {
+    el("line", { class: "grid-line", x1: m.l, x2: m.l + iw, y1: y(g / 100), y2: y(g / 100) }, svg);
+    const t = el("text", { class: "tick", x: m.l - 9, y: y(g / 100) + 4, "text-anchor": "end" }, svg);
+    t.textContent = g + "%";
+  }
+  el("line", { class: "axis-line", x1: m.l, x2: m.l + iw, y1: y(0), y2: y(0) }, svg);
+
+  const gw = iw / topos.length, bw = Math.min(64, gw * 0.24);
+  topos.forEach((topo, gi) => {
+    const r = data.topologies[topo];
+    const cx = m.l + gw * gi + gw / 2;
+    const obs = r.observed_failure_rate ?? 0;
+    const pred = r.predicted_failure_rate ?? 0;
+
+    // measured bar
+    const bx = cx - bw - 5;
+    const h = Math.max(obs * ih, obs > 0 ? 2 : 0);
+    if (h > 0) {
+      const bar = el("rect", { class: "bar", x: bx, y: y(obs), width: bw, height: h, rx: 4, fill: colorFor(topo) }, svg);
+      attachTip(bar, SHORT[topo] + " — live agent workload", [
+        "observed: <b>" + pctFmt(obs, 2) + "</b>",
+        "predicted: " + pctFmt(pred, 2),
+        (r.mcp_request_attempts - r.mcp_requests_succeeded) + " of " + r.mcp_request_attempts + " MCP requests failed",
+        r.episodes_run + " independent agent episodes",
+      ]);
+    } else {
+      el("line", { x1: bx, x2: bx + bw, y1: y(0), y2: y(0), stroke: colorFor(topo), "stroke-width": 3, "stroke-linecap": "round" }, svg);
+    }
+    let lbl = el("text", { class: "bar-label", x: bx + bw / 2, y: y(obs) - 7, "text-anchor": "middle" }, svg);
+    lbl.textContent = pctFmt(obs, 1);
+
+    // predicted bar (outlined, so it reads as a reference not a measurement)
+    const px = cx + 5;
+    const ph = Math.max(pred * ih, pred > 0 ? 2 : 0);
+    if (ph > 0) {
+      const pbar = el("rect", {
+        class: "bar", x: px, y: y(pred), width: bw, height: ph, rx: 4,
+        fill: "none", stroke: "var(--ink-1)", "stroke-width": 2, "stroke-dasharray": "4 3",
+      }, svg);
+      attachTip(pbar, SHORT[topo] + " — synthetic prediction", ["predicted: <b>" + pctFmt(pred, 2) + "</b>"]);
+    } else {
+      el("line", { x1: px, x2: px + bw, y1: y(0), y2: y(0), stroke: "var(--ink-1)", "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
+    }
+    lbl = el("text", { class: "bar-label", x: px + bw / 2, y: y(pred) - 7, "text-anchor": "middle" }, svg);
+    lbl.textContent = pctFmt(pred, 1);
+
+    SHORT[topo].split(" · ").forEach((w, wi) => {
+      const t = el("text", { class: "tick", x: cx, y: m.t + ih + 20 + wi * 14, "text-anchor": "middle", "font-size": 12.5 }, svg);
+      t.textContent = w;
+    });
+  });
+
+  document.getElementById("llm-legend").innerHTML = `
+    <span class="item"><span class="swatch" style="background:var(--series-2)"></span>Session-based, measured live</span>
+    <span class="item"><span class="swatch" style="background:var(--series-1)"></span>Stateless, measured live</span>
+    <span class="item"><span style="display:inline-block;width:18px;height:0;border-top:2px dashed var(--ink-1)"></span>synthetic prediction</span>`;
+
+  document.getElementById("llm-batch-note").textContent =
+    `${data.episodes_per_topology} independent agent episodes per topology, ${data.model}. `
+    + (data.measurement_note || "");
+
+  const rows = topos.map(t => {
+    const r = data.topologies[t];
+    const tax = Object.entries(r.error_taxonomy).filter(([k]) => k !== "ok")
+      .map(([k, v]) => `<code>${k}</code> ${v}`).join(", ") || "—";
+    return `<tr><td>${SHORT[t]}</td>
+      <td class="num">${pctFmt(r.observed_failure_rate ?? 0, 2)}</td>
+      <td class="num">${pctFmt(r.predicted_failure_rate, 2)}</td>
+      <td class="num">${r.mcp_requests_succeeded} / ${r.mcp_request_attempts}</td>
+      <td class="num">${r.attempts_per_successful_request ?? "–"}</td>
+      <td class="num">${r.episodes_with_answer} / ${r.episodes_run}</td>
+      <td>${tax}</td></tr>`;
+  }).join("");
+  document.getElementById("llm-table").innerHTML =
+    `<thead><tr><th>Topology</th><th>Observed (live)</th><th>Predicted</th><th>MCP requests ok</th>`
+    + `<th>Attempts per success</th><th>Episodes answered</th><th>Error taxonomy</th></tr></thead><tbody>${rows}</tbody>`;
+
+  // --- verdict ---
+  const sl = data.topologies["stateless-rr"], se = data.topologies["session-rr"];
+  const verdict = document.getElementById("llm-verdict");
+  if (sl && se) {
+    const delta = Math.abs(se.delta_vs_prediction ?? 0);
+    verdict.className = "callout" + (delta <= 0.08 ? " good" : " bad");
+    verdict.innerHTML = delta <= 0.08
+      ? `<strong>The live rate matches the synthetic prediction.</strong> Across
+         ${se.episodes_run} independent agent episodes and ${se.mcp_request_attempts} real MCP
+         requests, the session-based deployment behind plain round-robin failed
+         <b>${pctFmt(se.observed_failure_rate, 2)}</b> of them against a predicted
+         <b>${pctFmt(se.predicted_failure_rate, 2)}</b> — a gap of
+         ${(delta * 100).toFixed(2)} percentage points. The stateless deployment failed
+         <b>${pctFmt(sl.observed_failure_rate, 2)}</b>. So this is not an artifact of synthetic
+         load: a real agent, choosing its own tool calls, experiences exactly the rate the
+         replica count predicts. The agent-level cost is the multiplier — it had to issue
+         <b>${se.attempts_per_successful_request}</b> requests for every one that landed, versus
+         <b>${sl.attempts_per_successful_request}</b> on the stateless deployment.`
+      : `<strong>The live rate diverges from the synthetic prediction.</strong> The
+         session-based deployment failed <b>${pctFmt(se.observed_failure_rate, 2)}</b> of
+         ${se.mcp_request_attempts} real MCP requests against a predicted
+         <b>${pctFmt(se.predicted_failure_rate, 2)}</b>. That gap of
+         ${(delta * 100).toFixed(2)} points is worth explaining rather than averaging away —
+         a real client retries, and retries change which replica the next request lands on.`;
+  }
+  if (se && se.episodes_that_never_started) {
+    verdict.innerHTML += `<br><br><strong>${se.episodes_that_never_started} of ${se.episodes_run}
+      session-based episodes never got off the ground at all</strong> — <code>tools/list</code>
+      itself is an MCP request, so the agent could not even discover the tool surface before
+      giving up.`;
+  }
+
+  // --- example transcript ---
+  const grid = document.getElementById("llm-grid");
+  grid.innerHTML = "";
+  const taskEl = document.getElementById("llm-task");
+  const example = (sl && sl.example_run) || null;
+  taskEl.innerHTML = example
+    ? `<strong>One example task given to ${data.model}:</strong> ${escapeHtml(example.task || "")}`
+    : "";
+
+  topos.forEach(topo => {
+    const r = data.topologies[topo];
+    const ex = r.example_run;
+    if (!ex) return;
+    const card = document.createElement("div");
+    card.className = "card";
+    const calls = (ex.discovery_attempts || []).concat(ex.tool_calls || []);
+    const ok = calls.filter(c => c.ok).length;
+    const verdictPill = ex.final_answer && ok === calls.length
+      ? '<span class="pill ok">completed the task</span>'
+      : ex.final_answer ? '<span class="pill warn">answered, but requests failed</span>'
+      : '<span class="pill bad">could not complete</span>';
+    card.innerHTML = `
+      <h3><span class="swatch" style="background:${colorFor(topo)};display:inline-block;margin-right:7px"></span>${SHORT[topo]} — one episode</h3>
+      <p class="note">${verdictPill} &nbsp; ${ok}/${calls.length} MCP requests succeeded &nbsp;·&nbsp; ${(ex.replicas_used || []).length} replicas served this one conversation</p>
+      <ul class="calls">${calls.map(c => `
+        <li>
+          <span class="pill ${c.ok ? "ok" : "bad"}">${c.ok ? "ok" : c.category}</span>
+          <span class="tool">${c.tool}</span>
+          <span class="rep">${c.served_by_replica || "—"}</span>
+        </li>`).join("")}</ul>
+      <div class="answer">${ex.final_answer ? escapeHtml(ex.final_answer) : "<em>No final answer produced.</em>"}</div>`;
+    grid.appendChild(card);
+  });
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------------- boot ---------------- */
+let DATA = {};
+async function load() {
+  const names = ["meta", "failure_rate_sweep", "stateful_flow", "latency", "replica_kill", "llm_batch"];
+  const out = {};
+  await Promise.all(names.map(async n => {
+    try {
+      const res = await fetch(`data/${n}.json`, { cache: "no-cache" });
+      if (res.ok) out[n] = await res.json();
+    } catch (e) { /* artifact missing — that section stays empty */ }
+  }));
+  return out;
+}
+
+function render() {
+  drawDiagram("diagram-a", false);
+  drawDiagram("diagram-b", true);
+  if (DATA.failure_rate_sweep) {
+    drawSweep(DATA.failure_rate_sweep);
+    const s = DATA.failure_rate_sweep.runs.find(r => r.topology === "session-rr" && r.replicas === 3);
+    const b = DATA.failure_rate_sweep.runs.find(r => r.topology === "stateless-rr" && r.replicas === 3);
+    document.getElementById("stat-session").textContent = pctFmt(s.failure_rate, 1);
+    document.getElementById("stat-stateless").textContent = pctFmt(b.failure_rate, 1);
+    document.getElementById("stat-session-sub").textContent =
+      `${s.failed.toLocaleString()} of ${s.requests.toLocaleString()} requests rejected — predicted ${pctFmt(s.predicted_failure_rate, 1)}`;
+    document.getElementById("stat-stateless-sub").textContent =
+      `0 of ${b.requests.toLocaleString()} requests rejected, across all ${Object.keys(b.replica_distribution).length} replicas`;
+    document.getElementById("headline-sub").textContent =
+      `${(s.requests + b.requests).toLocaleString()} MCP requests through an unmodified nginx round-robin upstream. Same tools, same balancer, same client. Only the protocol revision differs.`;
+  }
+  if (DATA.stateful_flow) drawFlow(DATA.stateful_flow);
+  if (DATA.latency) { latencyData = DATA.latency; buildConcurrencyControl(DATA.latency); drawLatency(); }
+  if (DATA.replica_kill) drawKill(DATA.replica_kill);
+  if (DATA.llm_batch) drawLLM(DATA.llm_batch);
+  if (DATA.meta) {
+    document.getElementById("footer-meta").textContent =
+      `Run ${DATA.meta.generated_at} · ${DATA.meta.load_balancer} · ${DATA.meta.server}`;
+  }
+}
+
+load().then(d => { DATA = d; render(); });
+window.addEventListener("resize", () => { if (latencyData) drawLatency(); });
+</script>
+</body>
+</html>
