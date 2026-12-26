@@ -1,26 +1,26 @@
 # Deployment
 
-The live site is published from the **`gh-pages`** branch, which holds the built static site
-at its root: `index.html` plus a `data/` directory containing a copy of every JSON artifact
-from `results/` on `main`.
-
-- **`main`** — source, docker-compose topology, nginx config, benchmark harness, and the
-  authoritative `results/*.json`.
-- **`gh-pages`** — only the built site. GitHub Pages serves it at
-  <https://carlosrymer.github.io/mcp-stateless-loadbalancer-proof/>.
+The live site at <https://carlosrymer.github.io/mcp-stateless-loadbalancer-proof/> is built by
+GitHub Pages from the **`docs/` folder on `main`**. That folder holds the built static site:
+`index.html` plus a `data/` directory with a copy of the JSON artifacts from `results/`, which
+stay the authoritative version.
 
 ## Publishing an update
 
+From the repo root:
+
 ```bash
 ./publish-site-data.sh          # copy results/*.json into site/data/
-git worktree add --detach /tmp/ghp
-cd /tmp/ghp
-git checkout --orphan gh-pages
-git rm -rf --cached . && rm -rf ./*
-cp -r /path/to/repo/site/. .
-touch .nojekyll
-git add -A && git commit -m "Publish site" && git push -f origin gh-pages
+rm -rf docs
+cp -r site docs
+touch docs/.nojekyll            # serve the files as they are, without Jekyll
+git add -A docs
+git commit -m "Publish site"
+git push origin main
 ```
+
+The `gh-pages` branch is left over from the first deploys. Pages doesn't build from it, so
+pushing there doesn't update the site.
 
 ## Why not GitHub Actions
 
@@ -32,8 +32,8 @@ git add -A && git commit -m "Publish site" && git push -f origin gh-pages
 The credential available when I built this had `repo` scope but not `workflow` scope, so GitHub
 rejects any push whose diff touches `.github/workflows/**`, and the REST API used for it sat
 behind a proxy that blocks the `/repos/*/pages` endpoints. Branch-based publishing needs
-neither: pushing a `gh-pages` branch is enough for GitHub to serve it.
+neither: once Pages is set to build from `docs/` on `main`, pushing `main` is enough.
 
 If you fork this and your token does have `workflow` scope, move the file to
-`.github/workflows/deploy.yml` and delete the `gh-pages` branch — the workflow does the same
+`.github/workflows/deploy.yml` and delete the `docs/` folder — the workflow does the same
 `results/` → `site/data/` copy at build time, which removes the duplicated artifacts.

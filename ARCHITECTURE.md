@@ -130,7 +130,7 @@ numbers that are not in a committed artifact.
 
 ## Deployment
 
-The site is static and served by **GitHub Pages from the `gh-pages` branch**, which holds the
+The site is static and served by **GitHub Pages from the `docs/` folder on `main`**, which holds the
 built site at its root: `index.html` plus a `data/` copy of every artifact in `results/`.
 `main` holds the source, the compose topology and the authoritative `results/*.json`;
 `./publish-site-data.sh` performs the copy.

@@ -295,8 +295,8 @@ curl -s localhost:8203/mcp \
 
 ## Deployed via
 
-GitHub Pages, served from the `gh-pages` branch (built site at the branch root; `main` keeps
-the source and the authoritative `results/*.json`). The GitHub Actions workflow I would
+GitHub Pages, served from the `docs/` folder on `main` (a built copy of `site/` plus the
+artifacts; `results/*.json` stays authoritative). The GitHub Actions workflow I would
 normally use is committed at [`deploy/github-pages-workflow.yml`](deploy/github-pages-workflow.yml)
 but is inert — the credential I had lacked `workflow` scope, so a push touching
 `.github/workflows/**` is rejected. See [`deploy/README.md`](deploy/README.md).
